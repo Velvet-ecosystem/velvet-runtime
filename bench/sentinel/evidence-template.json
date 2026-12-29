@@ -1,0 +1,34 @@
+{
+  "board_identity": {
+    "result": "pending",
+    "reference": ""
+  },
+  "isolated_bench": {
+    "result": "pending",
+    "reference": ""
+  },
+  "runtime_posture": {
+    "result": "pending",
+    "reference": ""
+  },
+  "network_boundaries": {
+    "result": "pending",
+    "reference": ""
+  },
+  "emergency_independence": {
+    "result": "pending",
+    "reference": ""
+  },
+  "performance": {
+    "result": "pending",
+    "reference": ""
+  },
+  "restart_recovery": {
+    "result": "pending",
+    "reference": ""
+  },
+  "vault_identity": {
+    "result": "pending",
+    "reference": ""
+  }
+}
