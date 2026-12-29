@@ -1,0 +1,13 @@
+# Local commissioning records and disposable test state
+/acceptance.json
+/evidence.json
+/founder-report.json
+/first-boot-snapshot.json
+/private/
+/reports/
+*.sqlite*
+*.db
+*.pem
+*.key
+__pycache__/
+*.pyc

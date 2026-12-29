@@ -1,0 +1,17 @@
+{
+  "fixture_only": true,
+  "module": "audio",
+  "target": "bench",
+  "sequence": 7,
+  "payload_bytes": 13,
+  "payload_sha256": "e4d05804f3a81718abf67c41d88c671c80ea2bffbc1667a1c1bd822424699911",
+  "manifest_sha256": "5004abcd16c39ea48faba8a971708a0bd21658440035d3f890eae3e8c76aa6a6",
+  "dependencies": [
+    {
+      "name": "codec",
+      "version": "1.0",
+      "size": 12,
+      "sha256": "e75dee4a27431392e454eb2e81bcdd94f93d55378772cff4867c68f0560b201a"
+    }
+  ]
+}

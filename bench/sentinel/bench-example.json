@@ -1,0 +1,50 @@
+{
+  "status": "FULL_BENCH_PASS",
+  "runtime_requested": true,
+  "deployment_authorized": false,
+  "python": "3.12.16",
+  "architecture": "x86_64",
+  "platform": "linux",
+  "seed": 20261228,
+  "suites": {
+    "standalone": {
+      "ok": true,
+      "expected": 194,
+      "ran": 194,
+      "passed": 194,
+      "missing": [],
+      "extra": [],
+      "duplicates": [],
+      "problems": {},
+      "peak_rss_kib": 33580,
+      "cpu_seconds": 2.2543,
+      "elapsed_seconds": 2.9937
+    },
+    "handoff": {
+      "ok": true,
+      "expected": 2,
+      "ran": 2,
+      "passed": 2,
+      "missing": [],
+      "extra": [],
+      "duplicates": [],
+      "problems": {},
+      "peak_rss_kib": 20752,
+      "cpu_seconds": 0.2004,
+      "elapsed_seconds": 0.2671
+    },
+    "runtime": {
+      "ok": true,
+      "expected": 8,
+      "ran": 8,
+      "passed": 8,
+      "missing": [],
+      "extra": [],
+      "duplicates": [],
+      "problems": {},
+      "peak_rss_kib": 13568,
+      "cpu_seconds": 0.1724,
+      "elapsed_seconds": 0.2187
+    }
+  }
+}
