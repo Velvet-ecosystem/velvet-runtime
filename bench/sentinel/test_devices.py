@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from signature_provider import generate_test_key
 from devices import Registry, enrollment, revocation, fingerprint
 from sentinel import screen, Source
 
@@ -20,7 +20,7 @@ class Bench(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name) / "bench.db"
-        self.owner, self.a, self.b = [Ed25519PrivateKey.generate() for _ in range(3)]
+        self.owner, self.a, self.b = [generate_test_key() for _ in range(3)]
         self.args = self.path, "founder", public(self.owner)
         self.r = Registry.provision(*self.args)
         self.now = 0

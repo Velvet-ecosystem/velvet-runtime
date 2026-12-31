@@ -1,6 +1,6 @@
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from signature_provider import generate_test_key
 from review import Input, Result, ReviewGate, approval
 from sentinel import Source
 
@@ -9,7 +9,7 @@ T, V = Input.TAP, Input.VOICE
 
 class ReviewTests(unittest.TestCase):
     def setUp(self):
-        self.key = Ed25519PrivateKey.generate()
+        self.key = generate_test_key()
         self.now = 0
         self.pub = self.key.public_key().public_bytes_raw()
         self.g = ReviewGate(self.pub, lambda: self.now)
@@ -99,7 +99,7 @@ class ReviewTests(unittest.TestCase):
         self.assertIsNone(self.decide())
 
     def test_other_signer(self):
-        self.assertIsNone(self.decide(signature=Ed25519PrivateKey.generate().sign(approval(self.p, V, self.challenge))))
+        self.assertIsNone(self.decide(signature=generate_test_key().sign(approval(self.p, V, self.challenge))))
 
     def test_channel_substitution(self):
         self.assertIsNone(self.decide(signature=self.key.sign(approval(self.p, T, self.challenge))))

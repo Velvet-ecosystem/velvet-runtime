@@ -1,0 +1,84 @@
+[
+  {
+    "repo": "velvet-runtime",
+    "commit": "35a56e55ceaf09d34114143fb5df77a786d13434",
+    "candidates": [
+      "bench/sentinel/S2.md",
+      "bench/sentinel/S7.md",
+      "bench/sentinel/devices.py",
+      "bench/sentinel/test_containment.py",
+      "bench/sentinel/test_devices.py",
+      "bench/sentinel/test_integrity.py",
+      "bench/sentinel/test_isolation.py",
+      "bench/sentinel/test_recovery.py",
+      "bench/sentinel/test_review.py",
+      "bench/sentinel/test_watch.py",
+      "docs/luckfox_first_boot.md"
+    ]
+  },
+  {
+    "repo": ".github",
+    "commit": "c7a6a4dc419a99479a2146162919636f20246557",
+    "candidates": []
+  },
+  {
+    "repo": "business_agent_ecosystem",
+    "commit": "9303fe43b6e38ab57dd71136cf7c758a9a23a809",
+    "candidates": []
+  },
+  {
+    "repo": "velours_library",
+    "commit": "7ea7f2e8c399c71da26a8d46213ddcc44d6d12e9",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-ai-core",
+    "commit": "cc1c06782febdb89190e0ac79f156ed456e56031",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-audio-studio",
+    "commit": "7562eb7314358cfa6548f92e02efc8ed88b4386c",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-communications",
+    "commit": "b9c769c6c9d64ff7e5f1d1ce06b323220b158588",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-continuity-spine",
+    "commit": "8b593bf71f427e51bb8edc43124d5a05dd5fbbc1",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-docs",
+    "commit": "67c70fb2fbe13b3eb20cf83114838931fb57cb4a",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-event-protocol",
+    "commit": "07bf1d1c8bb1ea4d05110f5f660c60c7de30dd84",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-interface",
+    "commit": "2bb87d90d8c055c7f5f15910b59d6309cca0e6ac",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-language",
+    "commit": "d335ae3adf653488d1998c966bd5afa238806859",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-receipts",
+    "commit": "0c4aa36cebe11f142fca21b1d79b512cb8355926",
+    "candidates": []
+  },
+  {
+    "repo": "velvet-vehicle-can",
+    "commit": "a803db97f114aa51ac1b634f42e9c14aee8dd7e5",
+    "candidates": []
+  }
+]

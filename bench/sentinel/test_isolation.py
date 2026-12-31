@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from signature_provider import generate_test_key
 from devices import Registry, enrollment, revocation
 from isolation import Isolation, Zone
 from emergency_demo import local_panel
@@ -19,7 +19,7 @@ class NetworkBench(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.owner = Ed25519PrivateKey.generate()
+        self.owner = generate_test_key()
         self.path = Path(folder.name) / "test.db"
         self.args = self.path, "founder", raw(self.owner)
         self.r = Registry.provision(*self.args)
@@ -32,7 +32,7 @@ class NetworkBench(unittest.TestCase):
         self.g = Isolation(self.r, self.z)
 
     def add(self, peer):
-        key = self.keys[peer] = Ed25519PrivateKey.generate()
+        key = self.keys[peer] = generate_test_key()
         m = enrollment("founder", peer, raw(key), "observe")
         self.r.enroll(peer, raw(key), "observe", self.owner.sign(m),
                       key.sign(b"device-proof/" + m))

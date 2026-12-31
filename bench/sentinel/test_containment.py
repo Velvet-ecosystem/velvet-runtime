@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from signature_provider import generate_test_key
 from containment import ProtectedRegistry, LocalLane
 from devices import Registry, enrollment, revocation
 from isolation import Isolation, Zone
@@ -25,7 +25,7 @@ class ContainmentTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "demo.db"
-        self.owner, self.signer = (Ed25519PrivateKey.generate() for _ in range(2))
+        self.owner, self.signer = (generate_test_key() for _ in range(2))
         self.args = (self.path, "founder", pub(self.owner))
         self.r = ProtectedRegistry.provision(*self.args)
         self.keys = {}
@@ -38,7 +38,7 @@ class ContainmentTests(unittest.TestCase):
         self.data = dict(action="text", contact="alpha", body="Private demo")
 
     def add(self, p):
-        k = self.keys[p] = Ed25519PrivateKey.generate()
+        k = self.keys[p] = generate_test_key()
         msg = enrollment("founder", p, pub(k), "observe")
         self.r.enroll(p, pub(k), "observe", self.owner.sign(msg), k.sign(b"device-proof/" + msg))
 

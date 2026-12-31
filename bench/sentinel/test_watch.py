@@ -1,6 +1,6 @@
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from signature_provider import generate_test_key
 from review import approval, Input, Result
 from watch import Watch, Signal
 from emergency_demo import local_panel
@@ -10,7 +10,7 @@ from sentinel import Source
 class MonitorTests(unittest.TestCase):
     def setUp(self):
         self.t = 0
-        self.key = Ed25519PrivateKey.generate()
+        self.key = generate_test_key()
         self.pub = self.key.public_key().public_bytes_raw()
         self.w = Watch(self.pub, "phone", ("audio",), lambda: self.t)
         self.data = dict(action="text", contact="alpha", body="Private test message")

@@ -102,16 +102,12 @@ Some Buildroot Lyra images boot with an unset wall clock near the Unix epoch. Th
 
 ## 5. Prepare SSH-key access
 
-If the Founder does not already have an operator SSH key, create one interactively on the Founder:
+Use a reviewed operator key supported by both SSH implementations. Verify the node host fingerprint through a trusted local channel before copying files. Pause if authentication or host identity is unverified. Keep console access and the existing working key until a second session and reboot recovery succeed. Sentinel bench keys are separate and must never be used for SSH.
+
+Set OPERATOR_PUBLIC_KEY to the approved public key file on the Founder. Copy only the public key to the Lyra.
 
 ```bash
-ssh-keygen -t ed25519
-```
-
-Copy only the public key to the Lyra. One simple path is:
-
-```bash
-scp ~/.ssh/id_ed25519.pub <FACTORY-USER>@<NODE-IP>:/tmp/velvet_operator.pub
+scp "${OPERATOR_PUBLIC_KEY:?set a reviewed public key path}" <FACTORY-USER>@<NODE-IP>:/tmp/velvet_operator.pub
 scp deploy/luckfox/luckfox_first_boot.sh <FACTORY-USER>@<NODE-IP>:/tmp/
 ```
 

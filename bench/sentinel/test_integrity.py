@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from signature_provider import generate_test_key
 from integrity import (Bundle, Component, Verifier, approval_input, inventory, manifest,
                        signing_input, digest)
 
@@ -20,7 +20,7 @@ class SoftwareBench(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.path = Path(d.name) / "history.db"
-        self.dev, self.owner, self.recovery, self.other = (Ed25519PrivateKey.generate() for _ in range(4))
+        self.dev, self.owner, self.recovery, self.other = (generate_test_key() for _ in range(4))
         self.lib = Component("codec", "1.0", b"demo library")
         self.b = Bundle("audio", "bench", 7, b"inert release", (self.lib,))
         self.policy = {"audio": (raw(self.dev), (self.lib,)), "vision": (raw(self.other), ())}

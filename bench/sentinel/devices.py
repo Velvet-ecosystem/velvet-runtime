@@ -1,5 +1,4 @@
 """Single-dispatcher offline bench. No transport, Runtime calls or capability grants."""
-import hashlib
 import json
 import re
 import secrets
@@ -10,7 +9,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from signature_provider import fingerprint, verify
 
 
 def encode(*fields):
@@ -23,12 +22,6 @@ def label(s):
     return s
 
 
-def fingerprint(key):
-    if type(key) is not bytes or len(key) != 32:
-        raise ValueError("expected raw Ed25519 public key")
-    return hashlib.sha256(key).hexdigest()
-
-
 def enrollment(site, peer, key, scope):
     if type(scope) is not str or scope not in ("observe", "disabled"):
         raise ValueError("invalid scope")
@@ -37,12 +30,6 @@ def enrollment(site, peer, key, scope):
 
 def revocation(site, peer):
     return encode("revoke", label(site), label(peer))
-
-
-def verify(key, sig, message):
-    if type(sig) is not bytes or len(sig) != 64:
-        raise InvalidSignature()
-    Ed25519PublicKey.from_public_bytes(key).verify(sig, message)
 
 
 class Observation(NamedTuple):

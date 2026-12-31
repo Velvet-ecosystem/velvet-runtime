@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature, InvalidTag
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from signature_provider import generate_test_key
 from integrity import Bundle, Component, Verifier, signing_input, approval_input
 from recovery import Recovery, Image, config_input
 from emergency_demo import local_panel
@@ -24,7 +24,7 @@ class RecoveryTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name) / "fixture.db"
-        self.dev, self.owner, self.repair = [Ed25519PrivateKey.generate() for _ in range(3)]
+        self.dev, self.owner, self.repair = [generate_test_key() for _ in range(3)]
         self.key = os.urandom(32)
         self.parts = (Component("codec", "1", b"inert"),)
         self.args = self.path, "site", "bench", public(self.owner), public(self.repair)

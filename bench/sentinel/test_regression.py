@@ -1,6 +1,7 @@
 """Deterministic synthetic fixtures only. No traffic or external targets."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from signature_provider import generate_test_key
 import random
 import unittest
 
@@ -35,7 +36,7 @@ class Regression(unittest.TestCase):
 
     def test_s4_invalid_proposals(self):
         rng = random.Random(SEED+1)
-        gate = ReviewGate(bytes(32))
+        gate = ReviewGate(generate_test_key().public_key().public_bytes_raw())
         for i in range(2048):
             data = dict(action="text", contact="alpha", body="message")
             data[rng.choice(tuple(data))] = rng.choice([None, False, [], {}, b"test", "\x00", "", "a"*481])

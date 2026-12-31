@@ -1,5 +1,7 @@
 # Sentinel S10 • Founder commissioning kit
 
+See [cryptographic migration](CR.md) before provisioning. Existing S10 trust databases are incompatible with this bench revision.
+
 **HOLD — physical evidence outstanding.** No deployment authority. The UP² was not connected. S10 supplies an evidence checklist and a read-only local report. It does not provision secrets, modify services, configure a firewall or activate controls. Run only on a parked, isolated bench with test data and simulated outputs.
 
 ## Run from a reviewed Runtime checkout
@@ -58,4 +60,4 @@ HOLD (exit 2) lists outstanding items. REVIEW_REQUIRED (exit 0) means complete i
 
 ## Test record
 
-The S10 suite expects 211 standalone tests, two mock handoffs and eight Runtime gateway checks. bench-example.json is an older S9 fixture used by test_founder.py. Host reports and historical console logs are excluded. The tests verify simulated controls only. No armed vehicle, emergency response, live network containment, physical power interruption or hardware readiness was demonstrated.
+The updated CR suite expects 217 standalone tests, two mock handoffs and eight Runtime gateway checks. bench-example.json is an older S9 fixture used by test_founder.py. Host reports and historical console logs are excluded. The tests verify simulated controls only. No armed vehicle, emergency response, live network containment, physical power interruption or hardware readiness was demonstrated.
