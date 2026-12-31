@@ -60,4 +60,4 @@ HOLD (exit 2) lists outstanding items. REVIEW_REQUIRED (exit 0) means complete i
 
 ## Test record
 
-The updated CR suite expects 228 standalone tests, two mock handoffs and eight Runtime gateway checks. bench-example.json is an older S9 fixture used by test_founder.py. Host reports and historical console logs are excluded. The tests verify simulated controls only. No armed vehicle, emergency response, live network containment, physical power interruption or hardware readiness was demonstrated.
+The updated CR suite expects 238 standalone tests, two mock handoffs and eight Runtime gateway checks. bench-example.json is an older S9 fixture used by test_founder.py. Host reports and historical console logs are excluded. The tests verify simulated controls only. No armed vehicle, emergency response, live network containment, physical power interruption or hardware readiness was demonstrated.

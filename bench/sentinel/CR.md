@@ -51,3 +51,51 @@ on Linux. Physical power loss, external rollback protection, secure key storage,
 owner or recovery authority replacement, legacy database import and synchronization
 across hosts remain outside this bench. Losing the owner key requires a separate
 recovery design. No remote caller may control the trusted dispatcher.
+
+## CR6 cross-device bench
+
+Founder receives status proofs from five simulated client profiles. Android, iOS
+and wearable share MOBILE. Home uses HOME and Hive uses HIVE. Profiles describe
+local routing only. A DIY implementation can use the same wire format. No board
+serials, machine IDs, credentials or hardware fingerprints are transmitted.
+Keep the enrolled key, trusted peer, session, intent and profile pinned locally.
+Use a dedicated StatusRegistry, initialized like the CR5 registry, and one
+Founder dispatcher. Its begin and finish calls wrap Isolation. Never derive the
+trusted binding from the incoming frame. Never use this as proof of physical
+presence. Success returns only an Observation for runtime-status.
+
+### Adapter contract
+
+Transport must supply one bounded complete frame. Reject excess bytes before
+allocating a payload. A request has the five ASCII bytes VCR6Q followed by a
+64-character lowercase hexadecimal nonce and at most 512 bytes of compact ASCII
+JSON. A response has VCR6R, the same nonce and 3309 raw ML-DSA-65 signature
+bytes, making 3378 bytes total. No padding, newline or length prefix is included.
+Only the JSON bytes are signed, using pure ML-DSA-65 with empty context.
+The client reconstructs the entire request from local context and compares it
+byte for byte before signing. The JSON array in order is
+
+    ["velvet-sentinel-s2","cr6-ml-dsa-65","observe","founder",site,peer,key_id,session,intent,"runtime-status",nonce]
+
+All variable fields are strings. Site, peer, session and intent match
+`[a-z][a-z0-9-]{0,63}` in full. The key ID is lowercase SHA-256 hex over the
+ASCII string velvet/sentinel/cr1/ml-dsa-65 followed by one zero byte and the
+1952-byte raw public key. Each challenge expires at 30 seconds. A matching
+signature attempt consumes the nonce. The registry checks eligibility again at
+completion, including rotation, isolation and revocation.
+
+### Portable fixture
+
+cr6_vector.json contains standard Base64 DER SubjectPublicKeyInfo, request and
+response fields named spki, request and response. Its test values use site bench,
+peer client, session session and intent status. Verify signatures instead of
+comparing newly generated signatures. The fixed nonce is only for this example.
+Run python3 -B cr6_interop.py from this directory with Node.js 24.24.0 or a
+compatible ML-DSA implementation for an optional two-way check. Node is not
+required by the standalone acceptance suite. Both paths may use OpenSSL.
+
+These are local simulations. Before native pairing, verify the public fixture
+on each target and return a fresh signed challenge with an independent test key.
+Measure transport limits and memory, especially on wearables. A device lacking
+support must stay disconnected. This work adds no authenticated transport,
+encryption, app pairing, network listener or live authority.

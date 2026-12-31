@@ -109,6 +109,10 @@ class Registry:
             raise ValueError("protected registry requires S6")
         return self.active(db, peer), None
 
+    def _observation(self, peer, pub, session, intent, nonce):
+        return encode("observe", self.site, peer, fingerprint(pub), session,
+                      intent, "runtime-status", nonce)
+
     def challenge(self, peer, session, intent):
         # session is supplied by a trusted bench adapter, never the request body.
         try:
@@ -121,8 +125,7 @@ class Registry:
                 db.execute("BEGIN")
                 pub, generation = self.admission(db, peer)
             nonce = secrets.token_hex(32)
-            msg = encode("observe", self.site, peer, fingerprint(pub), session,
-                         intent, "runtime-status", nonce)
+            msg = self._observation(peer, pub, session, intent, nonce)
             self.pending[nonce] = (now, peer, pub, session, intent, msg, generation)
             return nonce, msg
         except (sqlite3.Error, ValueError, InvalidSignature):
