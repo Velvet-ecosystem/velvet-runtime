@@ -15,12 +15,15 @@ def fresh():
 
 
 class ProtectedRegistry(Registry):
-    def initialize(self):
+    def initialize(self, *, recovery_key=None, recovery_consent=None):
         """Explicit single installation for an already enrolled bench database."""
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("PRAGMA user_version").fetchone()[0] != 0:
                 raise ValueError("already initialized")
+            if recovery_key is not None or recovery_consent is not None:
+                from rotation import install
+                install(db, self.site, self.owner, recovery_key, recovery_consent)
             db.execute("PRAGMA user_version=6")
             db.execute("""CREATE TABLE containment(
                 peer TEXT PRIMARY KEY REFERENCES peers(peer),

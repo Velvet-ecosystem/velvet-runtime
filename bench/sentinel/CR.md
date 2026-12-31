@@ -18,3 +18,36 @@ Use fresh isolated test directories and independent test keys for each role. Nev
 ## Before promotion
 
 Run the README checks on each target. Record memory, latency, persistent storage, transport limits and recovery after restart. Confirm stale keys, revoked devices and downgraded requests stay rejected across restart. Validate authenticated transport separately. Require a reviewed rotation and rollback rehearsal before touching deployed trust. Leave existing SSH access and deployed signing identities intact.
+
+## CR5 device rotation and lost-key recovery
+
+Use a new offline ML-DSA-65 S6 fixture. Before initialization, enroll test devices.
+Provision a separate recovery key under independent custody. Review the site and
+both fingerprints locally. Sign rotation.recovery_pin(site, owner_public, recovery_public)
+with the owner key. Pass recovery_key and recovery_consent to ProtectedRegistry.initialize
+once. Historical fixtures without this step cannot rotate. Never silently reset them.
+
+1. For routine rotation use mode rotate. For a lost key, first isolate the peer
+   through S6, then use mode recover. A revoked or disabled peer cannot use either flow.
+2. Call rotation.prepare(registry, peer, replacement_public, mode). Independently
+   confirm the site, peer, fingerprints, mode, scope and generation. The owner signs
+   both returned byte strings in order, yielding owner_signature and enrollment_signature.
+3. The current device signs the first message prefixed with the ASCII bytes witness/.
+   In recovery the pinned recovery authority provides this witness instead. The new
+   device signs the same first message prefixed with replacement/. Use distinct keys
+   across device, owner, review, recovery and software signing roles.
+4. Pass the same four inputs to rotation.commit with owner_signature,
+   enrollment_signature, witness_signature and replacement_signature as keywords.
+   If state changed, review again. Never automatically retry a stale authorization.
+5. Reopen the registry and verify the new binding. Recovery retains isolation.
+   Only a separately reviewed S6 recover command on the new generation releases it.
+   Reopen local lanes and issue fresh challenges. Retire old device private material
+   according to the operator's key custody procedure.
+
+The trusted dispatcher and SQLite store are local. Retired public keys stay reserved
+inside this registry. The transaction preserves existing revocations. Restoring an
+older database can still undo these protections. The crash test exits before commit
+on Linux. Physical power loss, external rollback protection, secure key storage,
+owner or recovery authority replacement, legacy database import and synchronization
+across hosts remain outside this bench. Losing the owner key requires a separate
+recovery design. No remote caller may control the trusted dispatcher.
