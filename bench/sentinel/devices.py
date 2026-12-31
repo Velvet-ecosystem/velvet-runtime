@@ -43,10 +43,14 @@ class Observation(NamedTuple):
 
 
 class Registry:
+    @staticmethod
+    def _trust_id(owner):
+        return fingerprint(owner)
+
     def __init__(self, path, site, owner, clock=time.monotonic):
         self.site = label(site)
         self.owner = owner
-        self.anchor = fingerprint(owner)
+        self.anchor = self._trust_id(owner)
         self.uri = Path(path).resolve().as_uri() + "?mode=rw"
         self.clock = clock
         self.pending = {}
@@ -56,7 +60,7 @@ class Registry:
     @classmethod
     def provision(cls, path, site, owner):
         # Explicit, exclusive creation. Opening a missing registry never resets it.
-        anchor = fingerprint(owner)
+        anchor = cls._trust_id(owner)
         label(site)
         with Path(path).open("xb"):
             pass

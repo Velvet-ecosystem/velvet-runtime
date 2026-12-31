@@ -1,6 +1,7 @@
 """S8 single-module simulation. The only persistent object is a private bench DB."""
 from contextlib import contextmanager, closing
 from typing import NamedTuple
+import re
 import secrets
 import sqlite3
 
@@ -31,25 +32,41 @@ def noop(point):
     pass
 
 
+class Checkpoint(NamedTuple):
+    installation: str
+    sequence: int
+    manifest_sha256: str
+    config_sha256: str
+
+
 class Recovery:
-    def __init__(self, verifier, components, key):
+    def __init__(self, verifier, components, key, *, checkpoint_reader=None):
         if len(verifier.policy) != 1 or type(key) is not bytes or len(key) != 32:
             raise ValueError("one module and a dedicated 32-byte backup key required")
         self.v = verifier
         self.module = next(iter(verifier.policy))
         self.components = components
         self.box = AESGCM(key)
+        if checkpoint_reader is not None and not callable(checkpoint_reader):
+            raise ValueError("expected trusted local checkpoint reader")
+        self._reader = checkpoint_reader
+        self.installation = digest(canonical(
+            "cr8-history", digest(verifier.anchor), verifier._pin(self.module),
+            verifier.minimums[self.module]))
 
     @classmethod
-    def create(cls, path, site, target, owner, recovery, module, developer, components, key):
+    def create(cls, path, site, target, owner, recovery, module, developer, components, key, *,
+               minimum=1, checkpoint_reader=None):
         v = Verifier.provision(path, site, target, owner, recovery,
-                               {module: (developer, components)})
-        obj = cls(v, components, key)
+                               {module: (developer, components)}, minimums={module: minimum})
+        obj = cls(v, components, key, checkpoint_reader=checkpoint_reader)
         with obj.tx() as db:
             db.execute("""CREATE TABLE slots(role TEXT PRIMARY KEY, seq INTEGER,
                        payload BLOB, sealed BLOB, sig BLOB, consent BLOB, approval BLOB)""")
             db.execute("CREATE TABLE settings(sha TEXT NOT NULL)")
             db.execute("INSERT INTO settings VALUES ('')")
+            db.execute("CREATE TABLE cr8_guard(required INTEGER NOT NULL)")
+            db.execute("INSERT INTO cr8_guard VALUES (?)", (int(checkpoint_reader is not None),))
         return obj
 
     @contextmanager
@@ -57,8 +74,7 @@ class Recovery:
         with closing(sqlite3.connect(self.v.uri, uri=True, timeout=3)) as db, db:
             db.execute("PRAGMA synchronous=FULL")
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT value FROM anchor").fetchall() != [(self.v.anchor,)]:
-                raise ValueError("anchor mismatch")
+            self.v.require_policy(db, self.module)
             yield db
 
     def _state(self, db):
@@ -71,7 +87,26 @@ class Recovery:
             raise ValueError("invalid state")
         if n == 0 and db.execute("SELECT 1 FROM slots WHERE role!='stage'").fetchone():
             raise ValueError("inconsistent initial state")
+        mode = db.execute("SELECT required FROM cr8_guard").fetchall()
+        if mode != [(int(self._reader is not None),)]:
+            raise ValueError("checkpoint mode mismatch")
+        if self._reader is not None:
+            floor = self._reader(self.installation)
+            if (type(floor) is not Checkpoint or floor.installation != self.installation
+                    or type(floor.sequence) is not int or not 0 <= floor.sequence <= n
+                    or any(type(x) is not str or (x != "" if floor.sequence == 0
+                           else not re.fullmatch("[0-9a-f]{64}", x)) for x in floor[2:])
+                    or (floor.sequence == n and floor[2:] != (h, c))):
+                raise ValueError("missing, invalid or newer external checkpoint")
         return rows[0]
+
+    def checkpoint(self):
+        """Export verified state for a trusted independent monotonic store."""
+        with self.tx() as db:
+            state = self._state(db)
+            if not state[0] or self._read(db, "active")[1] != state:
+                raise ValueError("no verified active release")
+            return Checkpoint(self.installation, *state)
 
     def _validate(self, image):
         b, config, sig, consent, approval = image
@@ -112,6 +147,9 @@ class Recovery:
                 raise ValueError("downgrade or replay")
             if current[0] and self._read(db, "active")[1] != current:
                 raise ValueError("repair active first")
+            staged = db.execute("SELECT seq FROM slots WHERE role='stage'").fetchone()
+            if staged and (type(staged[0]) is not int or staged[0] > b.sequence):
+                raise ValueError("cannot replace a newer staged release")
             db.execute("INSERT OR REPLACE INTO slots VALUES('stage',?,?,?,?,?,?)",
                        (b.sequence, b.payload, sealed, *image[2:]))
             checkpoint("stage-write")

@@ -38,6 +38,11 @@ def respond(frame, site, peer, pub, session, intent, sign):
 
 
 class StatusRegistry(ProtectedRegistry):
+    @staticmethod
+    def _trust_id(owner):
+        # A generic S2/S6 dispatcher must never open a CR6 trust store.
+        return "cr8/cr6-ml-dsa-65/" + fingerprint(owner)
+
     def _observation(self, peer, pub, session, intent, nonce):
         return expected(self.site, peer, pub, session, intent, nonce.encode("ascii"))
 
